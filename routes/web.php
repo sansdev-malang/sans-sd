@@ -135,6 +135,13 @@ Route::middleware(['auth', 'verified', 'role:super_admin,admin_sd,admin_paud,adm
     Route::post('student-permits/{id}/approve', [\App\Http\Controllers\StudentPermitController::class, 'approve'])->name('student-permits.approve');
     Route::post('student-permits/{id}/reject', [\App\Http\Controllers\StudentPermitController::class, 'reject'])->name('student-permits.reject');
 
+    // Digital Pickup (Monitoring, Panggilan Speaker, dan Konfirmasi Manual)
+    Route::get('digital-pickups', [\App\Http\Controllers\DigitalPickupController::class, 'index'])->name('digital-pickups.index');
+    Route::post('digital-pickups', [\App\Http\Controllers\DigitalPickupController::class, 'store'])->name('digital-pickups.store');
+    Route::post('digital-pickups/{id}/call', [\App\Http\Controllers\DigitalPickupController::class, 'call'])->name('digital-pickups.call');
+    Route::post('digital-pickups/{id}/complete', [\App\Http\Controllers\DigitalPickupController::class, 'complete'])->name('digital-pickups.complete');
+    Route::post('digital-pickups/toggle-speaker', [\App\Http\Controllers\DigitalPickupController::class, 'toggleSpeaker'])->name('digital-pickups.toggle-speaker');
+
     // Berkas Dokumen Guru & Pendidik (Teacher Documents)
     Route::get('teacher-documents', [\App\Http\Controllers\TeacherDocumentController::class, 'index'])->name('teacher-documents.index');
     Route::post('teacher-documents', [\App\Http\Controllers\TeacherDocumentController::class, 'store'])->name('teacher-documents.store');
