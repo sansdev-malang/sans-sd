@@ -146,6 +146,14 @@ Route::middleware(['auth', 'verified', 'role:super_admin,admin_sd,admin_paud,adm
     Route::post('digital-pickups/{id}/cancel', [\App\Http\Controllers\DigitalPickupController::class, 'cancel'])->name('digital-pickups.cancel');
     Route::post('digital-pickups/toggle-speaker', [\App\Http\Controllers\DigitalPickupController::class, 'toggleSpeaker'])->name('digital-pickups.toggle-speaker');
 
+    // Pengumuman Wali Murid (Portal Orang Tua)
+    Route::get('parent-announcements', [\App\Http\Controllers\ParentAnnouncementController::class, 'index'])->name('parent-announcements.index');
+    Route::post('parent-announcements', [\App\Http\Controllers\ParentAnnouncementController::class, 'store'])->name('parent-announcements.store');
+    Route::put('parent-announcements/{id}', [\App\Http\Controllers\ParentAnnouncementController::class, 'update'])->name('parent-announcements.update');
+    Route::post('parent-announcements/{id}/toggle', [\App\Http\Controllers\ParentAnnouncementController::class, 'toggle'])->name('parent-announcements.toggle');
+    Route::delete('parent-announcements/{id}', [\App\Http\Controllers\ParentAnnouncementController::class, 'destroy'])->name('parent-announcements.destroy');
+    Route::get('parent-announcements/{id}/download', [\App\Http\Controllers\ParentAnnouncementController::class, 'download'])->name('parent-announcements.download');
+
     // Berkas Dokumen Guru & Pendidik (Teacher Documents)
     Route::get('teacher-documents', [\App\Http\Controllers\TeacherDocumentController::class, 'index'])->name('teacher-documents.index');
     Route::post('teacher-documents', [\App\Http\Controllers\TeacherDocumentController::class, 'store'])->name('teacher-documents.store');
