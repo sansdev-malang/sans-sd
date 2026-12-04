@@ -1455,9 +1455,11 @@ class StudentController extends Controller
             $validated['parent_phone'] = $validated['father_phone'] ?? ($validated['mother_phone'] ?? ($validated['guardian_phone'] ?? null));
         }
 
-        // Reset GPK jika tipe siswa reguler
-        if (isset($validated['student_type']) && strtoupper($validated['student_type']) === 'REGULER') {
+        // Reset GPK & detail kebutuhan khusus jika tipe siswa reguler
+        if (isset($validated['student_type']) && strtoupper(trim($validated['student_type'])) === 'REGULER') {
             $validated['gpk_employee_id'] = null;
+            $validated['special_needs_type'] = null;
+            $validated['special_needs_notes'] = null;
         }
 
         // File Optimizer for Photo & Documents
@@ -1696,9 +1698,11 @@ class StudentController extends Controller
             $validated['parent_phone'] = $validated['father_phone'] ?? ($validated['mother_phone'] ?? ($validated['guardian_phone'] ?? null));
         }
 
-        // Reset GPK jika tipe siswa reguler
-        if (isset($validated['student_type']) && strtoupper($validated['student_type']) === 'REGULER') {
+        // Reset GPK & detail kebutuhan khusus jika tipe siswa reguler
+        if (isset($validated['student_type']) && strtoupper(trim($validated['student_type'])) === 'REGULER') {
             $validated['gpk_employee_id'] = null;
+            $validated['special_needs_type'] = null;
+            $validated['special_needs_notes'] = null;
         }
 
         // File Optimizer for Photo & Documents

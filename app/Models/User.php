@@ -54,6 +54,11 @@ class User extends Authenticatable
         return in_array($this->role, ['kepala_sekolah', 'waka']);
     }
 
+    public function canAccessPortalPimpinan(): bool
+    {
+        return in_array($this->role, ['pimpinan', 'kepala_sekolah', 'waka', 'manajemen']);
+    }
+
     /**
      * Get a descriptive, human-friendly role name for display in UI, impersonation banner, and profile cards.
      */
@@ -76,6 +81,12 @@ class User extends Authenticatable
         }
         if ($this->hasRole('waka')) {
             return 'Wakil Kepala Sekolah';
+        }
+        if ($this->hasRole('pimpinan')) {
+            return 'Pimpinan Yayasan';
+        }
+        if ($this->hasRole('manajemen')) {
+            return 'Manajemen Yayasan';
         }
 
         if ($this->employee_id) {
