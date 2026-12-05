@@ -412,6 +412,9 @@ class Student extends Model
                 $this->student_type = 'PDBK';
             } else {
                 $this->student_type = 'REGULER';
+                $this->gpk_employee_id = null;
+                $this->special_needs_type = null;
+                $this->special_needs_notes = null;
             }
         }
         

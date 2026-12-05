@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\FileOptimizerService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -1273,9 +1274,31 @@ class StudentController extends Controller
     }
 
     /**
+     * Normalize student_type and clear inclusion fields whenever student is REGULER.
+     */
+    private function normalizeStudentTypeFields(array &$validated): void
+    {
+        $stUpper = strtoupper(trim((string) ($validated['student_type'] ?? 'REGULER')));
+        $isPdbk = str_contains($stUpper, 'PDBK')
+            || str_contains($stUpper, 'MBK')
+            || str_contains($stUpper, 'ABK')
+            || str_contains($stUpper, 'KHUSUS')
+            || str_contains($stUpper, 'INKLUSI');
+
+        if (! $isPdbk) {
+            $validated['student_type'] = 'REGULER';
+            $validated['gpk_employee_id'] = null;
+            $validated['special_needs_type'] = null;
+            $validated['special_needs_notes'] = null;
+        } else {
+            $validated['student_type'] = 'PDBK';
+        }
+    }
+
+    /**
      * Store a newly created student in storage (All 7 categories).
      */
-    public function store(Request $request): JsonResponse
+    public function store(Request $request): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             // 1. Identitas & Legalitas
@@ -1456,11 +1479,7 @@ class StudentController extends Controller
         }
 
         // Reset GPK & detail kebutuhan khusus jika tipe siswa reguler
-        if (isset($validated['student_type']) && strtoupper(trim($validated['student_type'])) === 'REGULER') {
-            $validated['gpk_employee_id'] = null;
-            $validated['special_needs_type'] = null;
-            $validated['special_needs_notes'] = null;
-        }
+        $this->normalizeStudentTypeFields($validated);
 
         // File Optimizer for Photo & Documents
         if ($request->hasFile('student_photo')) {
@@ -1528,7 +1547,7 @@ class StudentController extends Controller
     /**
      * Update student details (All 7 categories).
      */
-    public function update(Request $request, $id): JsonResponse
+    public function update(Request $request, $id): JsonResponse|RedirectResponse
     {
         $student = Student::findOrFail($id);
 
@@ -1699,11 +1718,7 @@ class StudentController extends Controller
         }
 
         // Reset GPK & detail kebutuhan khusus jika tipe siswa reguler
-        if (isset($validated['student_type']) && strtoupper(trim($validated['student_type'])) === 'REGULER') {
-            $validated['gpk_employee_id'] = null;
-            $validated['special_needs_type'] = null;
-            $validated['special_needs_notes'] = null;
-        }
+        $this->normalizeStudentTypeFields($validated);
 
         // File Optimizer for Photo & Documents
         if ($request->hasFile('student_photo')) {

@@ -2,6 +2,12 @@
     $errors = $errors ?? new \Illuminate\Support\ViewErrorBag();
     $student = $student ?? new \App\Models\Student();
     $classLevels = $classLevels ?? \App\Models\ClassLevel::orderBy('order', 'asc')->get();
+    $rawStudentTypeUpper = strtoupper(trim((string) old('student_type', $student->student_type ?? 'Reguler')));
+    $isInitialPdbk = str_contains($rawStudentTypeUpper, 'PDBK')
+        || str_contains($rawStudentTypeUpper, 'MBK')
+        || str_contains($rawStudentTypeUpper, 'ABK')
+        || str_contains($rawStudentTypeUpper, 'KHUSUS')
+        || str_contains($rawStudentTypeUpper, 'INKLUSI');
     $fd = old('family_data', $student->family_data ?? []);
     $hh = old('health_habits', $student->health_habits ?? []);
     $dp = old('development_psychology', $student->development_psychology ?? []);
@@ -20,7 +26,13 @@
     selectedYear: '{{ old('academic_year_id', $student->academic_year_id ?? $activeAcademicYear?->id ?? '') }}',
     selectedLevel: '{{ old('class_level_id', $student->class_level_id ?? $student->classroom?->class_level_id ?? '') }}',
     selectedClassroom: '{{ old('classroom_id', $student->classroom_id ?? '') }}',
-    studentType: '{{ strtoupper((string) old('student_type', $student->student_type ?? 'Reguler')) === 'PDBK' ? 'PDBK' : 'Reguler' }}',
+    studentType: '{{ $isInitialPdbk ? 'PDBK' : 'Reguler' }}',
+    onStudentTypeChange() {
+        if (this.studentType !== 'PDBK') {
+            if (this.$refs.specialNeedsTypeInput) this.$refs.specialNeedsTypeInput.value = '';
+            if (this.$refs.gpkEmployeeSelect) this.$refs.gpkEmployeeSelect.value = '';
+        }
+    },
     hasGuardian: {{ old('guardian_name', $student->guardian_name) ? 'true' : 'false' }},
     photoPreview: '{{ $student->student_photo_url ?? '' }}',
     classrooms: {{ json_encode($classrooms->map(fn($c) => [
@@ -78,13 +90,15 @@
 
             const result = await response.json().catch(() => null);
 
-            if (!response.ok) {
+            if (!response.ok || !result || result.success !== true) {
                 if (response.status === 422 && result && result.errors) {
                     this.showErrorBox = true;
                     this.errorList = Object.values(result.errors).flat();
                     this.triggerToast('Terdapat data yang belum sesuai. Mohon periksa kembali kolom yang bertanda bintang.', 'error');
-                } else {
+                } else if (!response.ok) {
                     this.triggerToast((result && result.message) || 'Gagal menyimpan data siswa. Silakan coba lagi.', 'error');
+                } else {
+                    this.triggerToast('Sesi/respons server tidak valid saat menyimpan. Silakan muat ulang halaman dan coba lagi.', 'error');
                 }
                 this.isSaving = false;
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -358,20 +372,20 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                     <div>
                         <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Kategori Siswa</label>
-                        <select name="student_type" x-model="studentType" class="w-full rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs focus:ring-indigo-500">
-                            <option value="Reguler" {{ strtoupper((string) old('student_type', $student->student_type ?? 'Reguler')) !== 'PDBK' ? 'selected' : '' }}>Reguler</option>
-                            <option value="PDBK" {{ strtoupper((string) old('student_type', $student->student_type ?? '')) === 'PDBK' ? 'selected' : '' }}>PDBK (Inklusi / Berkebutuhan Khusus)</option>
+                        <select name="student_type" x-model="studentType" @change="onStudentTypeChange()" class="w-full rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs focus:ring-indigo-500">
+                            <option value="Reguler" {{ !$isInitialPdbk ? 'selected' : '' }}>Reguler</option>
+                            <option value="PDBK" {{ $isInitialPdbk ? 'selected' : '' }}>PDBK (Inklusi / Berkebutuhan Khusus)</option>
                         </select>
                     </div>
 
                     <div x-show="studentType === 'PDBK'">
                         <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Jenis Kebutuhan Khusus</label>
-                        <input type="text" name="special_needs_type" value="{{ old('special_needs_type', $student->special_needs_type) }}" placeholder="Contoh: ADHD, Autism, Slow Learner, dll" class="w-full rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs focus:ring-indigo-500">
+                        <input type="text" x-ref="specialNeedsTypeInput" name="special_needs_type" value="{{ old('special_needs_type', $student->special_needs_type) }}" placeholder="Contoh: ADHD, Autism, Slow Learner, dll" class="w-full rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs focus:ring-indigo-500">
                     </div>
 
                     <div x-show="studentType === 'PDBK'">
                         <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Guru Pendamping Khusus (GPK)</label>
-                        <select name="gpk_employee_id" class="w-full rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs focus:ring-indigo-500">
+                        <select x-ref="gpkEmployeeSelect" name="gpk_employee_id" class="w-full rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs focus:ring-indigo-500">
                             <option value="">-- Pilih Guru GPK --</option>
                             @foreach($teachers as $t)
                                 <option value="{{ $t->id }}" {{ old('gpk_employee_id', $student->gpk_employee_id) == $t->id ? 'selected' : '' }}>
