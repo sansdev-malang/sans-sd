@@ -117,7 +117,7 @@ class HomeroomAssignmentController extends Controller
             'total_teachers' => (clone $statsQuery)->where('is_active', true)->distinct('employee_id')->count('employee_id'),
         ];
 
-        return view('admin.homeroom-assignments.index', compact(
+        return mobile_view('admin.homeroom-assignments.index', compact(
             'assignments',
             'academicYears',
             'activeAcademicYear',

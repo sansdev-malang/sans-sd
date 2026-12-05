@@ -108,7 +108,7 @@ class EmployeeController extends Controller
             ]);
         }
 
-        return view('admin.employees.index', compact('employees', 'employeeTypes', 'positions', 'stats'));
+        return mobile_view('admin.employees.index', compact('employees', 'employeeTypes', 'positions', 'stats'));
     }
 
     /**

@@ -443,7 +443,7 @@ class RaporMengajiSummaryController extends Controller
             $printClassroomUrl = "{$raporUrl}/mengaji/reports/print-classroom/{$selectedClassroomId}?unit=sd&academic_year_id={$selectedYearId}&semester={$dbSemester}";
         }
 
-        return view('admin.reports.rapor_mengaji_summary', [
+        return mobile_view('admin.reports.rapor_mengaji_summary', [
             'paginatedStudents' => $paginatedStudents,
             'academicYears' => $academicYears,
             'selectedYearId' => $selectedYearId,

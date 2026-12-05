@@ -225,7 +225,7 @@ class SpmbCandidateController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('admin.spmb-candidates.index', compact(
+        return mobile_view('admin.spmb-candidates.index', compact(
             'candidates', 
             'academicYears', 
             'selectedYear', 
