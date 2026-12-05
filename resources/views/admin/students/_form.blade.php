@@ -77,28 +77,63 @@
 
         const form = this.$el.closest('form');
         const formData = new FormData(form);
+        const rawAction = form.getAttribute('action') || form.action;
+        const resolvedUrl = new URL(rawAction, window.location.href);
+        if (window.location.protocol === 'https:') {
+            resolvedUrl.protocol = 'https:';
+        }
+        const requestUrl = resolvedUrl.toString();
 
         try {
-            const response = await fetch(form.action, {
+            const response = await fetch(requestUrl, {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
                     'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content || '',
                 },
                 body: formData
             });
 
-            const result = await response.json().catch(() => null);
+            const rawText = await response.text();
+            let result = null;
+            try {
+                result = rawText ? JSON.parse(rawText) : null;
+            } catch (parseErr) {
+                result = null;
+            }
 
             if (!response.ok || !result || result.success !== true) {
                 if (response.status === 422 && result && result.errors) {
                     this.showErrorBox = true;
                     this.errorList = Object.values(result.errors).flat();
                     this.triggerToast('Terdapat data yang belum sesuai. Mohon periksa kembali kolom yang bertanda bintang.', 'error');
-                } else if (!response.ok) {
-                    this.triggerToast((result && result.message) || 'Gagal menyimpan data siswa. Silakan coba lagi.', 'error');
                 } else {
-                    this.triggerToast('Sesi/respons server tidak valid saat menyimpan. Silakan muat ulang halaman dan coba lagi.', 'error');
+                    const contentType = response.headers.get('content-type') || 'unknown';
+                    const cleanedPreview = (rawText || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
+                    const diagParts = [
+                        `HTTP ${response.status}`,
+                        response.redirected ? `Redirect: ${response.url}` : `URL: ${response.url || requestUrl}`,
+                        `Type: ${contentType}`,
+                    ];
+                    if (cleanedPreview && (!result || !result.message)) {
+                        diagParts.push(`Preview: ${cleanedPreview}`);
+                    }
+                    const diagLine = diagParts.join(' | ');
+                    console.error('Save student failed:', {
+                        status: response.status,
+                        redirected: response.redirected,
+                        url: response.url,
+                        contentType,
+                        rawText: (rawText || '').slice(0, 500),
+                    });
+                    this.showErrorBox = true;
+                    this.errorList = [
+                        (result && result.message) || 'Sesi/respons server tidak valid saat menyimpan. Silakan muat ulang halaman dan coba lagi.',
+                        diagLine,
+                    ];
+                    this.triggerToast((result && result.message) || `Gagal menyimpan (${diagLine}).`, 'error');
                 }
                 this.isSaving = false;
                 window.scrollTo({ top: 0, behavior: 'smooth' });
