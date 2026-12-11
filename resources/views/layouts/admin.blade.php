@@ -1092,6 +1092,7 @@
         </script>
         @include('partials.searchable-select')
         @include('partials.photo-popup')
+        @include('partials.evaluation-consent-modal')
         @stack('scripts')
     </body>
 </html>

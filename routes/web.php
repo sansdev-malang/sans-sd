@@ -406,6 +406,9 @@ Route::middleware(['auth', 'verified', 'role:employee,admin_sd,admin_paud,admin_
     Route::post('picket-schedules/swap', [PicketScheduleController::class, 'requestSwap'])->name('picket-schedules.swap.request');
     Route::post('picket-schedules/swap/{id}/approve-target', [PicketScheduleController::class, 'approveSwapTarget'])->name('picket-schedules.swap.approve-target');
     Route::post('picket-schedules/swap/{id}/reject', [PicketScheduleController::class, 'rejectSwap'])->name('picket-schedules.swap.reject');
+
+    // Employee HRD Evaluation Acknowledgement
+    Route::post('employee-evaluations/{evaluation}/acknowledge', [\App\Http\Controllers\EmployeeEvaluationController::class, 'acknowledge'])->name('employee-evaluations.acknowledge');
 });
 
 // REST API for HRD Central Aggregator Integration
@@ -434,6 +437,7 @@ Route::middleware('hrd.api')->prefix('api/v1/hrd')->group(function () {
     Route::post('sync/announcements', [\App\Http\Controllers\Api\HrdApiController::class, 'syncAnnouncements']);
     Route::post('sync/payslips', [\App\Http\Controllers\Api\HrdApiController::class, 'syncPayslip']);
     Route::post('sync/leave-types', [\App\Http\Controllers\Api\HrdApiController::class, 'syncLeaveType']);
+    Route::post('sync/employee-evaluations', [\App\Http\Controllers\Api\HrdApiController::class, 'syncEmployeeEvaluations']);
     Route::get('leave-requests', [\App\Http\Controllers\Api\HrdApiController::class, 'leaveRequests']);
     Route::post('leave-requests/decision', [\App\Http\Controllers\Api\HrdApiController::class, 'leaveDecision']);
     Route::post('leave-requests/from-hrd', [\App\Http\Controllers\Api\HrdApiController::class, 'storeLeaveFromHrd']);
