@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sans-sd-v1796935834';
+const CACHE_NAME = 'sans-sd-v1796935835';
 const OFFLINE_URL = '/offline';
 
 const PRECACHE_ASSETS = [
@@ -47,7 +47,7 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    if (url.pathname === '/manifest.json' || url.pathname.startsWith('/icons/')) {
+    if (url.pathname === '/pwa-manifest' || url.pathname === '/manifest.json' || url.pathname.startsWith('/icons/')) {
         return;
     }
 
