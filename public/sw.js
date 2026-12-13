@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sans-sd-v1796935832';
+const CACHE_NAME = 'sans-sd-v1796935833';
 const OFFLINE_URL = '/offline';
 
 const PRECACHE_ASSETS = [
